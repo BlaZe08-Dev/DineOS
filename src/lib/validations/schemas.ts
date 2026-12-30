@@ -1,5 +1,26 @@
 import { z } from 'zod';
 import { validateAvailabilitySchedule, type Weekday } from '@/services/menu/availability';
+import { isRestaurantTimeZone, isValidExceptionWindow } from '@/services/restaurants/opening-hours';
+
+const restaurantTimeZone = z.string().trim().min(2).max(64)
+  .refine(isRestaurantTimeZone, 'Use a valid restaurant timezone.');
+
+const exceptionWindow = z.string().max(11).nullable();
+export const bookingSlotsSchema = z.strictObject({
+  date: z.iso.date().refine(date => date >= '1000-01-01', 'Invalid date.'),
+  tableId: z.uuid(),
+  durationMinutes: z.coerce.number().int().min(15).max(720),
+  editId: z.uuid().optional(),
+});
+export const openingExceptionSchema = z.strictObject({
+  date: z.iso.date().refine(date => date >= '1000-01-01', 'Invalid exception date.'),
+  timezone: restaurantTimeZone,
+  previous: exceptionWindow,
+  window: exceptionWindow,
+}).refine(input => input.window !== null || input.previous !== null, 'Choose an exception to remove.')
+  .refine(input => input.window === null || !isRestaurantTimeZone(input.timezone) ||
+    isValidExceptionWindow(input.date, input.window, input.timezone),
+  'Choose a closure or valid opening and closing times in order on the same local date.');
 
 export const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -17,7 +38,7 @@ export const registerRestaurantSchema = z.object({
   phone: z.string().trim().min(7, 'Valid phone number is required').max(25),
   email: z.string().trim().email('Invalid email').optional().or(z.literal('')),
   currency: z.string().trim().min(3).max(6).default('INR'),
-  timezone: z.string().trim().min(2).max(64).default('Asia/Kolkata'),
+  timezone: restaurantTimeZone.default('Asia/Kolkata'),
   restaurantType: z.enum(['DINE_IN', 'CAFE', 'QSR', 'BAR', 'FINE_DINING', 'CLOUD_KITCHEN']).default('DINE_IN'),
   taxRatePercent: z.coerce.number().min(0).max(50).default(5),
   serviceChargePercent: z.coerce.number().min(0).max(30).default(0),
@@ -51,7 +72,7 @@ export const restaurantSettingsSchema = z.object({
   logoUrl: z.string().url().nullable().optional().or(z.literal('')),
   coverImageUrl: z.string().url().nullable().optional().or(z.literal('')),
   currency: z.string().trim().min(3).max(6),
-  timezone: z.string().trim().min(2).max(64),
+  timezone: restaurantTimeZone,
   restaurantType: z.string().trim().min(2).max(40),
   openingHours: z.record(z.string(), z.string()),
   taxConfig: z.object({
