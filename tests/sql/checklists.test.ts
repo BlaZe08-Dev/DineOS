@@ -31,7 +31,7 @@ const suspended = buildStaffMember({
 
 async function setupChecklists(db: Db) {
   await setupSchema(db);
-  await db.exec(readFileSync('docs/pending-migrations/staff_task_checklists.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/00049_staff_task_checklists.sql', 'utf8'));
 
   for (const r of [buildRestaurant({ timezone: 'Asia/Kolkata' }), buildRestaurant({}, 2)]) {
     await rows(

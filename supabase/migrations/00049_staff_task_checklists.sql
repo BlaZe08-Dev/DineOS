@@ -1,7 +1,4 @@
--- PENDING MIGRATION: staff_task_checklists.sql
--- DO NOT assign a numeric prefix inside supabase/migrations/ until issue #85 resolves
--- the existing migration version collisions. Once #85 lands, move this file into
--- supabase/migrations/<next_version>_staff_task_checklists.sql.
+-- Migration 00049: Daily operational task checklists for restaurant staff (#196 / PR #208).
 
 CREATE TABLE IF NOT EXISTS public.staff_checklist_templates (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
