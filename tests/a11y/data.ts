@@ -1,5 +1,6 @@
 import type { CustomerContextPayload } from '@/components/customer/CustomerShell';
 import type { KitchenProjectedTicket } from '@/services/orders/logic';
+import { buildRolePermissionMatrix } from '@/lib/permissions/rbac';
 
 /** The time every screen is shown at. */
 export const NOW = '2026-01-01T10:10:00.000Z';
@@ -234,6 +235,109 @@ export const api: Record<string, unknown> = {
     ],
   },
   '/api/admin/menu': { categories, items },
+  '/api/admin/orders': {
+    orders: [
+      {
+        id: 'order-1',
+        orderNumber: 42,
+        tableNumber: 'T1',
+        status: 'PREPARING',
+        paymentStatus: 'PENDING',
+        totalAmountPaise: 52290,
+        createdAt: EARLIER,
+        receiptId: null,
+        items: [],
+      },
+    ],
+    total: 1,
+  },
+  '/api/admin/payments': {
+    payments: [
+      {
+        id: 'pay-1',
+        orderId: 'order-1',
+        orderNumber: 42,
+        method: 'UPI',
+        status: 'SUCCESS',
+        amountPaise: 52290,
+        refundedAmountPaise: 0,
+        pendingRefundPaise: 0,
+        razorpayPaymentId: 'pay_test_1',
+        razorpayOrderId: 'order_test_1',
+        failureReason: null,
+        confirmedAt: EARLIER,
+        createdAt: EARLIER,
+        latestRefund: null,
+      },
+    ],
+  },
+  '/api/staff/alerts': {
+    alerts: [
+      {
+        id: 'alert-1',
+        type: 'LOW_STOCK',
+        priority: 'HIGH',
+        status: 'OPEN',
+        title: 'Basmati rice below reorder level',
+        description: '2 kg remaining, threshold is 5 kg.',
+        assignedTo: null,
+        assignedToName: null,
+        createdAt: EARLIER,
+      },
+    ],
+    assignableStaff: [],
+    currentActor: { canAssignOthers: false },
+  },
+  '/api/staff': {
+    members: [
+      {
+        id: 'member-owner',
+        userId: 'user-owner',
+        fullName: 'Test Owner',
+        email: 'owner@test.example',
+        phone: null,
+        role: 'OWNER',
+        status: 'ACTIVE',
+        hasPin: true,
+        permissions: [],
+        isSystemRole: true,
+        permissionsVersion: 1,
+        department: null,
+        assignedSection: null,
+        lastActiveAt: EARLIER,
+      },
+      {
+        id: 'member-waiter',
+        userId: 'user-waiter',
+        fullName: 'Test Waiter',
+        email: 'waiter@test.example',
+        phone: null,
+        role: 'WAITER',
+        status: 'ACTIVE',
+        hasPin: false,
+        permissions: [],
+        isSystemRole: false,
+        permissionsVersion: 1,
+        department: 'Floor',
+        assignedSection: 'Main',
+        lastActiveAt: null,
+      },
+    ],
+    invitations: [
+      {
+        id: 'invite-1',
+        email: 'cook@test.example',
+        fullName: 'Test Cook',
+        phone: null,
+        role: 'KITCHEN',
+        status: 'PENDING',
+        expiresAt: '2026-01-08T10:00:00.000Z',
+      },
+    ],
+    currentMemberId: 'member-owner',
+  },
+  '/api/staff/permissions': buildRolePermissionMatrix('OWNER'),
+  '/api/staff/permissions/history': { history: [] },
 };
 
 export const handover = {

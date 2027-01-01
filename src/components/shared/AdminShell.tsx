@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -87,6 +87,7 @@ export function AdminShell({
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const notifTriggerRef = useRef<HTMLElement | null>(null);
   const [notifications, setNotifications] = useState<
     Array<{
       id: string;
@@ -117,10 +118,22 @@ export function AdminShell({
   useEffect(() => {
     if (!notifOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setNotifOpen(false);
+      if (event.key === 'Escape') {
+        setNotifOpen(false);
+        notifTriggerRef.current?.focus();
+      }
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('[data-notif-panel]') || target?.closest('[data-notif-bell]')) return;
+      setNotifOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
   }, [notifOpen]);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
@@ -153,9 +166,13 @@ export function AdminShell({
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
+              data-notif-bell
               aria-label={`Notifications, ${unreadCount} unread`}
               aria-expanded={notifOpen}
-              onClick={() => setNotifOpen((o) => !o)}
+              onClick={(e) => {
+                notifTriggerRef.current = e.currentTarget;
+                setNotifOpen((o) => !o);
+              }}
               className="relative rounded-md p-1.5 text-[#525252] hover:bg-[#f4f4f5]"
             >
               <Bell className="h-4 w-4" strokeWidth={1.75} />
@@ -173,6 +190,7 @@ export function AdminShell({
 
         {notifOpen && (
           <div
+            data-notif-panel
             role="region"
             aria-label="Notifications"
             className="mt-2 rounded-xl border border-[#171717]/12 bg-[#fafafa] p-3 space-y-2 text-xs"
@@ -224,6 +242,7 @@ export function AdminShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
+                aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors',
                   active

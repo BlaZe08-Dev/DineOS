@@ -305,7 +305,7 @@ export default function AdminMenuPage() {
               <button
                 type="button"
                 onClick={() => setCatFilter('ALL')}
-                className={`min-h-8 rounded-lg px-3 text-xs font-medium ${
+                className={`min-h-8 rounded-lg px-3 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 ${
                   catFilter === 'ALL' ? 'bg-[#171717] text-white' : 'bg-[#f4f4f5] text-[#525252]'
                 }`}
               >
@@ -316,7 +316,7 @@ export default function AdminMenuPage() {
                   key={c.id}
                   type="button"
                   onClick={() => setCatFilter(c.id)}
-                  className={`min-h-8 rounded-lg px-3 text-xs font-medium ${
+                  className={`min-h-8 rounded-lg px-3 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 ${
                     catFilter === c.id ? 'bg-[#171717] text-white' : 'bg-[#f4f4f5] text-[#525252]'
                   }`}
                 >
@@ -591,6 +591,7 @@ export default function AdminMenuPage() {
                   <input
                     required
                     placeholder="Group (e.g. Portion)"
+                    aria-label={`Customization group ${idx + 1}`}
                     value={opt.groupName}
                     onChange={(e) =>
                       setCustomizations((prev) =>
@@ -600,6 +601,7 @@ export default function AdminMenuPage() {
                     className="h-8 rounded border border-[#171717]/15 bg-white px-2"
                   />
                   <select
+                    aria-label={`Customization ${idx + 1} type`}
                     value={opt.optionType}
                     onChange={(e) =>
                       setCustomizations((prev) =>
@@ -618,6 +620,7 @@ export default function AdminMenuPage() {
                   <input
                     required
                     placeholder="Option name"
+                    aria-label={`Customization ${idx + 1} option name`}
                     value={opt.name}
                     onChange={(e) =>
                       setCustomizations((prev) =>
@@ -634,6 +637,7 @@ export default function AdminMenuPage() {
                       <input
                         type="number"
                         step="1"
+                        aria-label={`Price adjustment for customization ${idx + 1}`}
                         value={opt.priceDeltaRupees}
                         onChange={(e) =>
                           setCustomizations((prev) =>
@@ -665,7 +669,7 @@ export default function AdminMenuPage() {
                     onClick={() =>
                       setCustomizations((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="text-[#dc2626] hover:underline inline-flex items-center gap-1"
+                    className="rounded text-[#dc2626] hover:underline inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40"
                   >
                     <Trash2 className="h-3 w-3" strokeWidth={1.75} />
                     Remove

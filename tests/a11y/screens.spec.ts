@@ -193,6 +193,9 @@ test.describe('admin', () => {
   test('admin shell keyboard navigation', async ({ page }) => {
     await page.goto('/admin/tables');
     await expect(page.getByText('Table T1').first()).toBeVisible();
+    await expect(
+      page.getByRole('navigation', { name: 'Admin navigation' }).getByRole('link', { name: 'Tables' })
+    ).toHaveAttribute('aria-current', 'page');
 
     const bell = page.getByRole('button', { name: /Notifications,/ });
     await bell.focus();
@@ -202,6 +205,7 @@ test.describe('admin', () => {
     await check(page, 'admin-notifications');
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
+    await expect(bell).toBeFocused();
 
     await page.setViewportSize({ width: 390, height: 844 });
     const menuButton = page.getByRole('button', { name: 'Open navigation' });
@@ -213,6 +217,30 @@ test.describe('admin', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(menuButton).toBeFocused();
+  });
+
+  test('orders', async ({ page }) => {
+    await page.goto('/admin/orders');
+    await expect(page.getByText('#42')).toBeVisible();
+    await check(page, 'admin-orders');
+  });
+
+  test('payments', async ({ page }) => {
+    await page.goto('/admin/payments');
+    await expect(page.getByText('pay_test_1')).toBeVisible();
+    await check(page, 'admin-payments');
+  });
+
+  test('alerts', async ({ page }) => {
+    await page.goto('/admin/alerts');
+    await expect(page.getByText('Basmati rice below reorder level')).toBeVisible();
+    await check(page, 'admin-alerts');
+  });
+
+  test('staff', async ({ page }) => {
+    await page.goto('/admin/staff');
+    await expect(page.getByText('Test Waiter')).toBeVisible();
+    await check(page, 'admin-staff');
   });
 
   test('stocktake counting and posting', async ({ page }) => {
