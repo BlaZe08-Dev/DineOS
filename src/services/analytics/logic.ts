@@ -43,6 +43,54 @@ export interface AnalyticsInput {
   range?: { from: Date; to: Date };
 }
 
+export function aggregateAdminOverviewMetrics(input: {
+  orders: Array<{ status: string; paymentStatus: string; totalAmountPaise: number }>;
+  payments: Array<{ amountPaise: number; refundedAmountPaise: number; status: string }>;
+  lowStockCount: number;
+  feedbackRatings: number[];
+}) {
+  const validOrders = input.orders.filter((order) => order.status !== 'CANCELLED');
+  const pendingOrdersCount = input.orders.filter((order) =>
+    ['PLACED', 'ACCEPTED', 'PREPARING', 'READY'].includes(order.status)
+  ).length;
+  const pendingPaymentOrders = validOrders.filter((order) => order.paymentStatus !== 'SUCCESS');
+  const validOrderValueSum = validOrders.reduce(
+    (sum, order) => sum + order.totalAmountPaise,
+    0
+  );
+  const verifiedRevenuePaise = input.payments
+    .filter((payment) => ['SUCCESS', 'PARTIALLY_REFUNDED', 'REFUNDED'].includes(payment.status))
+    .reduce(
+      (sum, payment) =>
+        sum + Math.max(0, payment.amountPaise - (payment.refundedAmountPaise || 0)),
+      0
+    );
+  const averageRating =
+    input.feedbackRatings.length > 0
+      ? Number(
+          (
+            input.feedbackRatings.reduce((sum, rating) => sum + rating, 0) /
+            input.feedbackRatings.length
+          ).toFixed(1)
+        )
+      : null;
+
+  return {
+    todayRevenuePaise: verifiedRevenuePaise,
+    todayOrders: input.orders.length,
+    averageOrderValuePaise:
+      validOrders.length > 0 ? Math.round(validOrderValueSum / validOrders.length) : 0,
+    pendingOrdersCount,
+    pendingPaymentsCount: pendingPaymentOrders.length,
+    pendingPaymentsAmountPaise: pendingPaymentOrders.reduce(
+      (sum, order) => sum + order.totalAmountPaise,
+      0
+    ),
+    lowStockCount: input.lowStockCount,
+    averageRating,
+  };
+}
+
 // Intl formatters are expensive to construct and aggregation calls these
 // per order/payment row, so cache one formatter per timezone.
 const hourFormatters = new Map<string, Intl.DateTimeFormat>();
