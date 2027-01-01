@@ -190,6 +190,31 @@ test.describe('admin', () => {
     await check(page, 'admin-menu');
   });
 
+  test('admin shell keyboard navigation', async ({ page }) => {
+    await page.goto('/admin/tables');
+    await expect(page.getByText('Table T1').first()).toBeVisible();
+
+    const bell = page.getByRole('button', { name: /Notifications,/ });
+    await bell.focus();
+    await page.keyboard.press('Enter');
+    const panel = page.getByRole('region', { name: 'Notifications' });
+    await expect(panel).toBeVisible();
+    await check(page, 'admin-notifications');
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const menuButton = page.getByRole('button', { name: 'Open navigation' });
+    await menuButton.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Navigation' });
+    await expect(dialog).toBeVisible();
+    await check(page, 'admin-mobile-nav');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(menuButton).toBeFocused();
+  });
+
   test('stocktake counting and posting', async ({ page }) => {
     await page.goto('/admin/inventory/stocktakes');
     await page.getByRole('button', { name: 'Continue stocktake' }).click();
