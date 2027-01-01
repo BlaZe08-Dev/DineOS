@@ -58,7 +58,7 @@ beforeAll(async () => {
   `);
   await db.exec(await readFile('supabase/migrations/00008_reservations_waitlist.sql', 'utf8'));
   await db.exec(await readFile('supabase/migrations/00024_waitlist_seating_guidance.sql', 'utf8'));
-  await db.exec(await readFile('supabase/migrations/00034_opening_exceptions.sql', 'utf8'));
+  await db.exec(await readFile('supabase/migrations/00045_opening_exceptions.sql', 'utf8'));
   await db.query('INSERT INTO restaurants (id, timezone, opening_hours) VALUES ($1, $2, $3), ($4, $2, $3)',
     [restaurant, 'Asia/Kolkata', JSON.stringify(hours), other]);
   await db.query('INSERT INTO restaurant_tables VALUES ($1, $2, 4, true), ($3, $4, 8, true)',

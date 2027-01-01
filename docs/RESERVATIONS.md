@@ -21,6 +21,6 @@ The booking editor suggests quarter-hour starts for the selected table and durat
 
 ## Deployment and verification
 
-Apply `supabase/migrations/00008_reservations_waitlist.sql` and then `00034_opening_exceptions.sql` before deploying the application. The latter replaces `floor_within_hours` and adds service-role-only RPCs for editing exceptions and listing slots. Existing schedules need no backfill. The booking transaction locks the destination table and checks overlapping holds before writing. The existing unique active-session index protects seating against concurrent session creation.
+Apply `supabase/migrations/00008_reservations_waitlist.sql` and then `00045_opening_exceptions.sql` before deploying the application. The latter replaces `floor_within_hours` and adds service-role-only RPCs for editing exceptions and listing slots. Existing schedules need no backfill. The booking transaction locks the destination table and checks overlapping holds before writing. The existing unique active-session index protects seating against concurrent session creation.
 
 Run `npm test` for booking route and in-process PostgreSQL transaction tests. The transaction tests use a minimal schema fixture; apply the migration to a staging Supabase project to verify deployment against the full schema.

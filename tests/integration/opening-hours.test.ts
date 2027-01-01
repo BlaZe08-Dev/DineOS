@@ -7,7 +7,7 @@ import { isRestaurantOpen } from '@/services/restaurants/opening-hours';
 const db = new PGlite();
 
 beforeAll(async () => {
-  const migration = await readFile('supabase/migrations/00034_opening_exceptions.sql', 'utf8');
+  const migration = await readFile('supabase/migrations/00045_opening_exceptions.sql', 'utf8');
   const [definition] = /CREATE OR REPLACE FUNCTION public\.floor_within_hours[\s\S]*?\$\$;/.exec(migration)!;
   await db.exec(definition);
 }, 30_000);
