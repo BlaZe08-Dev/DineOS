@@ -86,7 +86,7 @@ supabase init --workdir "$RESTORE_DIR"
 supabase db start --workdir "$RESTORE_DIR"
 ```
 
-The default port is 54322. If it is in use, change `[db] port` in `$RESTORE_DIR/supabase/config.toml` first. Its `major_version` must match production.
+The default port is 54322. If it is in use, change the `db` port in `$RESTORE_DIR/supabase/config.jsonc` first. Its `major_version` must match production.
 
 ### 3. Load and check
 
@@ -103,7 +103,11 @@ The tool connects only to `127.0.0.1` and ignores inherited `PG*` settings. Befo
 
 It then checks that key tables and functions exist, RLS is enabled on those tables, at least one restaurant exists, and no orders, order items or payments lost their parent rows. It does not prove that every row is present, so compare important totals yourself.
 
-Only dumps from the Supabase CLI work. psql commands inside a dump, such as `\connect` or `\!`, are blocked. A plain `pg_dump` file can contain its own `\restrict` line and is refused with `DUMP_HAS_PSQL_COMMAND`. A dump still runs as SQL, so use only files you created yourself.
+**Supported format:** the three plain SQL files made by `supabase db dump` with the commands in the guide above. Tested with Supabase CLI 3.8.0, `pg_dump` 17.12 (bundled with the CLI's database image) and `psql` 16.16. `tests/backup/restore-real-dump.sh` repeats this test with freshly made dumps.
+
+psql commands inside a dump, such as `\connect` or `\!`, are blocked. The same text inside row data is fine. A dump still runs as SQL, so use only files you created yourself.
+
+**If a dump has a live `\restrict` line,** the tool refuses it with `DUMP_HAS_PSQL_COMMAND`. Newer `pg_dump` versions write a `\restrict` and `\unrestrict` pair, and the Supabase CLI comments them out (`-- \restrict ...`). Create the dump again with the Supabase CLI. If you can't, for example because the original database is gone, comment out only those two lines in a copy, as the CLI does, and record the copy's new checksum. The tool still blocks every other psql command. Don't remove any other line to make a dump load.
 
 ### 4. Clean up
 
