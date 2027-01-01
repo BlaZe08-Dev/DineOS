@@ -10,7 +10,7 @@ import {
   mapReceipt,
   mapRestaurant,
 } from '@/lib/supabase/mappers';
-import { getRestaurantDateBounds } from '@/services/analytics';
+import { assertValidDateFilters, getRestaurantDateBounds } from '@/services/analytics';
 import { resolveReceiptDocumentType } from '@/services/payments/logic';
 import type {
   DbOrderItemRow,
@@ -270,6 +270,8 @@ export async function listReceiptsForCustomer(
   requester: Omit<ReceiptRequester, 'staffRestaurantId'>,
   filters?: { search?: string; from?: string; to?: string }
 ) {
+  // Check the dates first, so a customer without orders gets the same error.
+  assertValidDateFilters(filters?.from, filters?.to);
   const db = requireSupabaseDb();
 
   const candidateOrderIds = new Set<string>();

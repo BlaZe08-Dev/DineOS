@@ -197,3 +197,15 @@ describe.each(['UTC', 'America/New_York'])('reports on a server in %s', (serverT
 it('rejects a date that does not exist', async () => {
   await expect(listReceiptsForAdmin('india', { from: '2026-02-30' })).rejects.toThrow('YYYY-MM-DD');
 });
+
+it.each([{ from: '2026-02-30' }, { to: '2026-02-30' }])(
+  'rejects %o for a customer without orders',
+  async (filters) => {
+    const customer = { customerId: 'customer' };
+    await expect(listReceiptsForCustomer(customer, filters)).rejects.toMatchObject({
+      message: 'Dates must be valid and use YYYY-MM-DD format.',
+      statusCode: 400,
+    });
+    expect(await listReceiptsForCustomer(customer, { from: '2026-12-15' })).toEqual([]);
+  }
+);

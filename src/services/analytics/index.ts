@@ -191,6 +191,13 @@ export async function getRestaurantTimeZone(restaurantId: string): Promise<strin
   return timeZone && isValidTimeZone(timeZone) ? timeZone : 'Asia/Kolkata';
 }
 
+/** Throws a 400 error when a given `from` or `to` date is not a real YYYY-MM-DD date. */
+export function assertValidDateFilters(from?: string | null, to?: string | null): void {
+  if ((from && !isValidDateOnly(from)) || (to && !isValidDateOnly(to))) {
+    throw new DomainError('Dates must be valid and use YYYY-MM-DD format.', 400);
+  }
+}
+
 /**
  * Query bounds for optional `from` and `to` dates (YYYY-MM-DD, both inclusive)
  * in the restaurant's own time zone.
@@ -201,8 +208,6 @@ export async function getRestaurantDateBounds(
   to?: string | null
 ): Promise<LocalDateBounds> {
   if (!from && !to) return { fromIso: null, toExclusiveIso: null };
-  if ((from && !isValidDateOnly(from)) || (to && !isValidDateOnly(to))) {
-    throw new DomainError('Dates must be valid and use YYYY-MM-DD format.', 400);
-  }
+  assertValidDateFilters(from, to);
   return localDateBounds(from, to, await getRestaurantTimeZone(restaurantId));
 }
