@@ -1,10 +1,14 @@
 import 'server-only';
 import { requireSupabaseDb, throwSupabaseError, unwrapList } from '@/lib/db';
+import { DomainError } from '@/lib/errors';
 import { mapOrder, mapOrderItem, mapPayment } from '@/lib/supabase/mappers';
 import {
   aggregateRestaurantAnalytics,
   isValidTimeZone,
   resolveAnalyticsRange,
+  isValidDateOnly,
+  localDateBounds,
+  type LocalDateBounds,
 } from '@/services/analytics/logic';
 import type {
   DbInventoryRow,
@@ -185,4 +189,25 @@ export async function getRestaurantTimeZone(restaurantId: string): Promise<strin
   if (error) throwSupabaseError(error, 'analyticsRestaurantTimeZone');
   const timeZone = data?.timezone?.trim();
   return timeZone && isValidTimeZone(timeZone) ? timeZone : 'Asia/Kolkata';
+}
+
+/** Throws a 400 error when a given `from` or `to` date is not a real YYYY-MM-DD date. */
+export function assertValidDateFilters(from?: string | null, to?: string | null): void {
+  if ((from && !isValidDateOnly(from)) || (to && !isValidDateOnly(to))) {
+    throw new DomainError('Dates must be valid and use YYYY-MM-DD format.', 400);
+  }
+}
+
+/**
+ * Query bounds for optional `from` and `to` dates (YYYY-MM-DD, both inclusive)
+ * in the restaurant's own time zone.
+ */
+export async function getRestaurantDateBounds(
+  restaurantId: string,
+  from?: string | null,
+  to?: string | null
+): Promise<LocalDateBounds> {
+  if (!from && !to) return { fromIso: null, toExclusiveIso: null };
+  assertValidDateFilters(from, to);
+  return localDateBounds(from, to, await getRestaurantTimeZone(restaurantId));
 }
