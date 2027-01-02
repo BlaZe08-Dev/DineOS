@@ -3,7 +3,7 @@ import { other, owner, setupHandovers } from './handovers';
 import { type Db, one, rows } from './setup';
 
 // The only reference to the file. Issue #85 assigns its final name: 00048_customer_service_recovery.sql.
-const MIGRATION_PATH = 'docs/pending-migrations/customer_service_recovery.sql';
+const MIGRATION_PATH = 'supabase/migrations/00048_customer_service_recovery.sql';
 
 /** Orders 1 to 3 in the first restaurant, order 1 in the second. Order 3 has no feedback. */
 export async function setupServiceRecovery(db: Db) {
