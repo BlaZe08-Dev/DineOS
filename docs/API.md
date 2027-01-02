@@ -24,7 +24,7 @@ Successful responses usually use HTTP 200, with 201 for creation where shown. Er
 | `GET /api/customer/games/[gameId]` | Get game detail | gameId | game detail | Active dining session |
 | `POST /api/customer/games/[gameId]/move` | Submit a game move | game-specific move; see game service | {game} | Active dining session |
 | `POST /api/customer/games/[gameId]/respond` | Respond to an invitation | respondGame | {game} | Active dining session |
-| `GET /api/customer/menu` | Browse menu | slug optional for public browsing | restaurant (with isOpen), categories, items, canOrder | Public or dining context |
+| `GET /api/customer/menu` | Browse menu | slug optional for public browsing | restaurant (with isOpen and hoursException), categories, items, canOrder | Public or dining context |
 | `GET /api/customer/orders` | List customer orders | cursor, limit (1–50, default 50) optional | orders, activeSessionId, nextCursor, hasMore | Customer or dining context |
 | `POST /api/customer/orders` | Place a table order | placeOrder | {order} (201), 409 outside opening hours | Active dining session |
 | `GET /api/customer/orders/[orderId]` | Get order detail | orderId | {order} | Customer or dining context |
@@ -59,6 +59,7 @@ Successful responses usually use HTTP 200, with 201 for creation where shown. Er
 | `POST /api/staff` | Invite staff | staffInvite | invitation result (201) | Staff: OWNER, MANAGER · STAFF_MANAGE_FLOOR |
 | `PATCH /api/staff/[memberId]` | Update staff member | staffUpdate | {member} | Staff: OWNER, MANAGER · STAFF_MANAGE_FLOOR |
 | `POST /api/staff/[memberId]/pin` | Set staff terminal PIN | setStaffPin | {ok} | Staff: OWNER, MANAGER, WAITER, KITCHEN |
+| `GET /api/staff/bookings/slots` | Suggest available quarter-hour starts for a table | bookingSlots | {slots} in restaurant-local HH:MM | Staff: OWNER, MANAGER, WAITER · ORDERS_WAITER_UPDATE |
 | `GET /api/staff/bookings` | List floor bookings | date, status optional | timezone, date, bookings | Staff: OWNER, MANAGER, WAITER · ORDERS_WAITER_UPDATE |
 | `POST /api/staff/bookings` | Create floor booking or waitlist entry | booking request | {booking} (201) | Staff: OWNER, MANAGER, WAITER · ORDERS_WAITER_UPDATE |
 | `PATCH /api/staff/bookings/[bookingId]` | Edit floor booking | booking request | {booking} | Staff: OWNER, MANAGER, WAITER · ORDERS_WAITER_UPDATE |
@@ -124,6 +125,7 @@ Successful responses usually use HTTP 200, with 201 for creation where shown. Er
 | `POST /api/tables/[tableId]/revoke-qr` | Revoke table QR | tableId | {table} | Staff: OWNER, MANAGER · QR_MANAGE |
 | `GET /api/tables/[tableId]/qr` | Download table QR | format=svg or png (default png) | SVG or PNG file | Staff: OWNER, MANAGER · QR_MANAGE |
 | `GET /api/tables/qr-bundle` | Download QR bundle | format=pdf or zip | PDF or ZIP file | Staff: OWNER, MANAGER · QR_MANAGE |
+| `PATCH /api/restaurants/opening-exceptions` | Save or remove one date override | openingException | {openingHours} | Staff: OWNER, MANAGER |
 | `GET /api/restaurants/settings` | Read restaurant settings | — | {restaurant} | Staff: OWNER, MANAGER |
 | `PATCH /api/restaurants/settings` | Update restaurant settings | restaurantSettings | {restaurant} | Staff: OWNER · SETTINGS_MANAGE |
 | `GET /api/notifications` | List current user notifications | — | {notifications} | Staff by default, or signed-in customer order updates with `?scope=customer`. Empty list without actor |
@@ -149,6 +151,7 @@ Named request schemas below correspond to exports in [schemas.ts](../src/lib/val
 
 - **adjustStock** — `{ movementType: RESTOCK / ADJUSTMENT / WASTAGE; quantityDelta: number; lowStockThreshold?: number [0–…]; notes?: string […–300] }`
 - **alertAction** — `{ action: ACKNOWLEDGE / RESOLVE }` or `{ action: ASSIGN; assigneeUserId: uuid; expectedAssigneeId: uuid or null }` (`OWNER`/`MANAGER` with `ALERTS_MANAGE` can assign or reassign unresolved alerts to active eligible members; `WAITER` can only self-assign unassigned, unresolved alerts routed to waiters)
+- **bookingSlots** — `{ date: date; tableId: uuid; durationMinutes: integer [15–720]; editId?: uuid }`
 - **confirmCashPayment** — `{ collectedAmountPaise?: integer (> 0); notes?: string […–300] }`
 - **createBillSplit** — `{ splitType: EQUAL / ITEM_BASED / CUSTOM; participants: array of { participantName: string [1–80]; amountDuePaise?: integer (> 0); items?: array of { orderItemId: uuid; quantityAllocated: number (> 0) } } [2–20 items] }`
 - **createGame** — `{ gameType: TIC_TAC_TOE / TRIVIA / ROCK_PAPER_SCISSORS / CONNECT_FOUR; mode?: SAME_TABLE / CROSS_TABLE = "SAME_TABLE"; invitedTableId?: uuid; displayName?: string [1–40] }`
@@ -163,6 +166,7 @@ Named request schemas below correspond to exports in [schemas.ts](../src/lib/val
 - **menuCategory** — `{ name: string [2–80]; description?: string […–240] or ; displayOrder?: integer [0–9007199254740991] = 0; isActive?: boolean = true }`
 - **menuItem** — `{ categoryId: uuid; name: string [2–120]; description?: string […–500] or ; pricePaise: integer [0–9007199254740991]; imageUrl?: uri or ; dietaryType?: VEG / NON_VEG / EGG / VEGAN = "VEG"; prepTimeMinutes?: integer [0–240] = 15; isAvailable?: boolean = true; isPopular?: boolean = false; isRecommended?: boolean = false; customizations?: array of { groupName: string [1–60]; optionType: VARIANT / ADDON; name: string [1–80]; priceDeltaPaise: integer [-9007199254740991–9007199254740991]; isRequired?: boolean = false; maxSelections?: integer [1–20] = 1; isAvailable?: boolean = true; displayOrder?: integer [0–9007199254740991] = 0 } }`
 - **menuTranslationUpdate** — `{ kind: category / item / customization; id: uuid; translations: { en?: { name?: string […–120]; description?: string […–500]; groupName?: string […–60] }; hi?: { name?: string […–120]; description?: string […–500]; groupName?: string […–60] }; es?: { name?: string […–120]; description?: string […–500]; groupName?: string […–60] } } }`
+- **openingException** — `{ date: date; timezone: string [2–64]; previous: string […–11] or null; window: string […–11] or null }`
 - **placeOrder** — `{ items: array of { menuItemId: uuid; quantity: integer [1–50]; customizationIds?: array of uuid = []; specialInstructions?: string […–250] } [1–50 items]; specialInstructions?: string […–500]; paymentMethod?: CASH / UPI = "CASH"; idempotencyKey?: string [8–128] }`
 - **refundPayment** — `{ requestKey: uuid; amountPaise: integer (> 0); reason: string [3–300] }`
 - **reorderCategories** — `{ orderedIds: array of uuid [1–… items] }`
@@ -211,6 +215,16 @@ Outside the restaurant's opening hours a new order returns 409 and nothing is cr
 ```
 
 `restaurant.isOpen` in `GET /api/customer/menu` and `dining.restaurant.isOpen` in `GET /api/customer/context` report the same state. `canOrder` only says whether the diner has an active table session.
+
+### Opening exceptions and booking slots
+
+`PATCH /api/restaurants/opening-exceptions` uses the active restaurant. Send the restaurant timezone and the current exception as `previous`, or null when creating one. Set `window` to `closed`, a same-day `HH:MM-HH:MM` interval or null to remove an override. Conflicting updates return 409.
+
+```json
+{ "date": "2035-06-01", "timezone": "Asia/Kolkata", "previous": null, "window": "10:00-16:00" }
+```
+
+`GET /api/staff/bookings/slots` takes `date`, `tableId`, `durationMinutes` and an optional `editId` to exclude the booking being edited. Suggestions are local start times. Booking writes recheck hours and table holds. The customer menu and context expose today's `hoursException` as the interval, `closed` or null.
 
 ### Kitchen queue and floor overview
 
