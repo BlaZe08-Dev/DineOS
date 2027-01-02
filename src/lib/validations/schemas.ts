@@ -558,7 +558,9 @@ export const staffAuditLogActions = [
   'MENU_CATEGORY_CREATED',
   'MENU_CATEGORY_UPDATED',
   'MENU_ITEM_ARCHIVED',
+  'MENU_ITEM_AVAILABILITY_UPDATED',
   'MENU_ITEM_CREATED',
+  'MENU_ITEM_RESTORED',
   'MENU_ITEM_UPDATED',
   'ORDER_STATUS_ACCEPTED',
   'ORDER_STATUS_CANCELLED',
@@ -632,6 +634,21 @@ export const staffAuditLogQuerySchema = z
     message: 'From date must be on or before to date',
     path: ['from'],
   });
+
+export const menuVersionRestoreSchema = z
+  .object({
+    versionId: z.string().uuid('Valid version ID required'),
+    expectedLatestVersionId: z.string().uuid('Valid expected latest version ID required').optional(),
+    expectedUpdatedAt: z.string().datetime({ offset: true }).optional(),
+  })
+  .strict();
+
+export const menuHistoryQuerySchema = z
+  .object({
+    itemId: z.string().uuid('Valid menu item ID required').optional(),
+    limit: z.coerce.number().int().min(1).max(100).default(40),
+  })
+  .strict();
 
 export const receiptEmailRequestSchema = z
   .object({

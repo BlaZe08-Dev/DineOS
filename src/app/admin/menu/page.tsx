@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Archive, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Archive, History, Pencil, Plus, Trash2 } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -16,6 +16,7 @@ import {
 import { useToast } from '@/components/ui/Toast';
 import { MenuCsvPanel } from '@/components/admin/MenuCsvPanel';
 import { MenuImageField } from '@/components/admin/MenuImageField';
+import { MenuVersionHistoryModal } from '@/components/admin/MenuVersionHistoryModal';
 import { formatINR } from '@/lib/utils';
 import type { AvailabilityWindow, Weekday } from '@/services/menu/availability';
 
@@ -69,6 +70,8 @@ export default function AdminMenuPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<MenuItemRow | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyItem, setHistoryItem] = useState<{ id: string; name: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
   // Images stored while the form is open.
@@ -269,7 +272,17 @@ export default function AdminMenuPage() {
             Configure dishes, prices, dietary labels, variants, add-ons, and live availability
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            onClick={() => {
+              setHistoryItem(null);
+              setHistoryOpen(true);
+            }}
+          >
+            <History className="h-4 w-4" strokeWidth={1.75} />
+            Change history
+          </Button>
           <Link
             href="/admin/categories"
             className="inline-flex h-10 items-center rounded-lg border border-[#171717]/15 bg-white px-3.5 text-xs font-medium text-[#171717] hover:bg-[#fafafa]"
@@ -378,6 +391,17 @@ export default function AdminMenuPage() {
                     <Button size="sm" variant="outline" onClick={() => openEdit(item)}>
                       <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
                       Edit
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setHistoryItem({ id: item.id, name: item.name });
+                        setHistoryOpen(true);
+                      }}
+                    >
+                      <History className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      History
                     </Button>
                     <Button
                       size="sm"
@@ -685,6 +709,13 @@ export default function AdminMenuPage() {
           </div>
         </form>
       </Modal>
+
+      <MenuVersionHistoryModal
+        isOpen={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        item={historyItem}
+        onRestored={loadData}
+      />
     </div>
   );
 }

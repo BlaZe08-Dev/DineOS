@@ -53,6 +53,9 @@ GET admin/menu|List menu and categories|—|menu workspace|auto
 POST admin/menu|Create menu item|menuItem|{item} (201)|auto
 PATCH admin/menu/[itemId]|Update menu item|partial menuItem|{item}|auto
 DELETE admin/menu/[itemId]|Remove menu item|itemId|{item}|auto
+GET admin/menu/versions|List restaurant menu change history|itemId, limit optional|{entries}|auto
+GET admin/menu/[itemId]/versions|List menu item version history|itemId|itemId, currentUpdatedAt, latestVersionId, versions|auto
+POST admin/menu/[itemId]/versions|Restore a previous menu item version|menuVersionRestore|{item, restoredFromVersionId, restoredFromVersionNumber}|auto
 PATCH admin/menu/translations|Update menu translations|menuTranslationUpdate|{ok,id}|auto
 POST admin/menu/upload|Upload menu image|multipart file (up to 5 MB)|{id, url, cardUrl}|auto
 DELETE admin/menu/upload|Discard uploaded images that no dish uses|{imageIds: uuid[] (1–50)}|204, no content|auto
