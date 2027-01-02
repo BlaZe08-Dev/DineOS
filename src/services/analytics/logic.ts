@@ -391,6 +391,9 @@ export function startOfDayInTimeZone(dateOnly: string, timeZone: string): Date {
     if (next === utc) break;
     utc = next;
   }
+  // Where clocks go forward at midnight, 00:00 does not exist and the loop can
+  // end an hour early, on the previous day. Use the first instant of the day.
+  if (dateOnlyInTimeZone(new Date(utc), timeZone) < dateOnly) utc += 60 * 60 * 1000;
   return new Date(utc);
 }
 
@@ -411,6 +414,28 @@ export function dateOnlyInTimeZone(instant: Date, timeZone: string): string {
 function shiftDateOnly(dateOnly: string, days: number): string {
   const [y, m, d] = dateOnly.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+export interface LocalDateBounds {
+  /** Inclusive lower bound, or null when there is no `from` date. */
+  fromIso: string | null;
+  /** Exclusive upper bound: the start of the day after `to`, or null. */
+  toExclusiveIso: string | null;
+}
+
+/**
+ * UTC query bounds for whole calendar days in `timeZone`. Query with
+ * `>= fromIso` and `< toExclusiveIso`, so adjacent ranges never overlap.
+ */
+export function localDateBounds(
+  from: string | null | undefined,
+  to: string | null | undefined,
+  timeZone: string
+): LocalDateBounds {
+  return {
+    fromIso: from ? startOfDayInTimeZone(from, timeZone).toISOString() : null,
+    toExclusiveIso: to ? startOfDayInTimeZone(shiftDateOnly(to, 1), timeZone).toISOString() : null,
+  };
 }
 
 /** Compare weekdays using the fraction of each local calendar day covered by the range.

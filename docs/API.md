@@ -85,7 +85,7 @@ Successful responses usually use HTTP 200, with 201 for creation where shown. Er
 | `DELETE /api/admin/menu/upload` | Discard uploaded images that no dish uses | {imageIds: uuid[] (1–50)} | 204, no content | Staff: OWNER, MANAGER · MENU_MANAGE |
 | `GET /api/admin/menu/csv` | Download menu CSV | download=template or export | CSV attachment | Staff: OWNER, MANAGER · MENU_MANAGE |
 | `POST /api/admin/menu/csv` | Preview or apply CSV import | {csv: string, mode: preview or apply} | {preview} or {report} | Staff: OWNER, MANAGER · MENU_MANAGE |
-| `GET /api/admin/orders` | List paginated orders | status, paymentStatus, search, from, to, page, pageSize (10–100) | orders, total, page, pageSize | Staff: OWNER, MANAGER · ORDERS_VIEW |
+| `GET /api/admin/orders` | List paginated orders | status, paymentStatus, search, from, to (inclusive restaurant-local YYYY-MM-DD), page, pageSize (10–100) | orders, total, page, pageSize | Staff: OWNER, MANAGER · ORDERS_VIEW |
 | `GET /api/admin/payment-reconciliation` | Get payment reconciliation report | from, to, method, status optional | from, to, timeZone, rows, groups | Staff: OWNER, MANAGER · PAYMENTS_VIEW |
 | `GET /api/admin/payments` | List payment records | status, method optional | {payments} | Staff: OWNER, MANAGER · PAYMENTS_VIEW |
 | `POST /api/admin/payments/[paymentId]/refund` | Record refund | refundPayment | {payment, refund} | Staff: OWNER, MANAGER · PAYMENTS_REFUND |
@@ -97,11 +97,11 @@ Successful responses usually use HTTP 200, with 201 for creation where shown. Er
 | `PATCH /api/admin/procurement/suppliers/[id]` | Update supplier | supplier details | {supplier} | Staff: OWNER, MANAGER · INVENTORY_MANAGE |
 | `GET /api/admin/schedule` | List staff schedule | date optional; view=day or week | schedule workspace | Staff: OWNER, MANAGER · STAFF_MANAGE_FLOOR |
 | `POST /api/admin/schedule` | Create or update staff schedule | schedule action payload | {result} | Staff: OWNER, MANAGER · STAFF_MANAGE_FLOOR |
-| `GET /api/admin/feedback` | List feedback analytics | from, to, complaintsOnly=true optional | feedback workspace | Staff: OWNER, MANAGER · FEEDBACK_VIEW |
+| `GET /api/admin/feedback` | List feedback analytics | from, to (inclusive restaurant-local YYYY-MM-DD), complaintsOnly=true optional | feedback workspace | Staff: OWNER, MANAGER · FEEDBACK_VIEW |
 | `GET /api/admin/inventory` | List inventory workspace | — | inventory workspace | Staff: OWNER, MANAGER, KITCHEN · INVENTORY_VIEW |
 | `POST /api/admin/inventory` | Create ingredient | createIngredient | {ingredient} (201) | Staff: OWNER, MANAGER · INVENTORY_MANAGE |
 | `POST /api/admin/inventory/[ingredientId]/adjust` | Record stock movement | adjustStock | movement result | Staff: OWNER, MANAGER · INVENTORY_MANAGE |
-| `GET /api/admin/inventory/export` | Download inventory CSV | type=stock or movements; from,to optional | CSV attachment | Staff: OWNER, MANAGER, KITCHEN · INVENTORY_VIEW |
+| `GET /api/admin/inventory/export` | Download inventory CSV | type=stock or movements; from,to (inclusive restaurant-local YYYY-MM-DD) optional | CSV attachment | Staff: OWNER, MANAGER, KITCHEN · INVENTORY_VIEW |
 | `GET /api/admin/inventory/stocktakes` | List recent stocktakes | — | {stocktakes} | Staff: OWNER, MANAGER · INVENTORY_VIEW |
 | `POST /api/admin/inventory/stocktakes` | Start a stocktake | createStocktake | {id, replayed} (201, or 200 when replayed) | Staff: OWNER, MANAGER · INVENTORY_MANAGE |
 | `GET /api/admin/inventory/stocktakes/[stocktakeId]` | Get a stocktake with its lines | stocktakeId | {stocktake} | Staff: OWNER, MANAGER · INVENTORY_VIEW |
@@ -130,7 +130,7 @@ Successful responses usually use HTTP 200, with 201 for creation where shown. Er
 | `PATCH /api/notifications` | Mark notification(s) read | {notificationId?: string}; omit to mark all | {ok} | Staff by default, or only the signed-in customer’s order updates with `?scope=customer` |
 | `GET /api/orders/[orderId]/split` | Read bill split | orderId | order, billSplit, participants, items | Order context |
 | `POST /api/orders/[orderId]/split` | Create bill split | createBillSplit | order, billSplit, participants, items (201) | Order context |
-| `GET /api/receipts` | List receipts | scope=admin or customer; search, from, to optional | {receipts} | Customer context or receipt-view permission |
+| `GET /api/receipts` | List receipts | scope=admin or customer; search, from, to (inclusive restaurant-local YYYY-MM-DD) optional | {receipts} | Customer context or receipt-view permission |
 | `GET /api/receipts/[receiptId]` | Read receipt detail | receiptId | receipt detail | Receipt context |
 | `GET /api/receipts/[receiptId]/pdf` | Download receipt PDF | receiptId | PDF file | Receipt context |
 | `POST /api/split-participants/[participantId]/confirm-cash` | Confirm split cash payment | participantId | confirmation result | Staff: OWNER, MANAGER, WAITER · PAYMENTS_CONFIRM_CASH |
