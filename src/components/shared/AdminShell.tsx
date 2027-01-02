@@ -346,6 +346,9 @@ export function AdminShell({
           />
           <Dialog.Content
             id="admin-mobile-nav"
+            onEscapeKeyDown={(event) => {
+              if (notifOpen) event.preventDefault();
+            }}
             className="fixed inset-y-0 left-0 z-50 w-64 max-w-[80vw] bg-white h-full shadow-xl focus:outline-none lg:hidden"
           >
             <Dialog.Title className="sr-only">Navigation</Dialog.Title>

@@ -215,6 +215,18 @@ test.describe('admin', () => {
     const dialog = page.getByRole('dialog', { name: 'Navigation' });
     await expect(dialog).toBeVisible();
     await check(page, 'admin-mobile-nav');
+
+    const drawerBell = dialog.getByRole('button', { name: /Notifications,/ });
+    await drawerBell.focus();
+    await page.keyboard.press('Enter');
+    const drawerPanel = dialog.getByRole('region', { name: 'Notifications' });
+    await expect(drawerPanel).toBeVisible();
+    await expect(drawerPanel).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(drawerPanel).toBeHidden();
+    await expect(drawerBell).toBeFocused();
+    await expect(dialog).toBeVisible();
+
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(menuButton).toBeFocused();
