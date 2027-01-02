@@ -1,4 +1,13 @@
 import { z } from 'zod';
+import {
+  CHECKLIST_ASSIGNMENT_STATUSES,
+  CHECKLIST_CATEGORIES,
+  CHECKLIST_DESCRIPTION_MAX_LENGTH,
+  CHECKLIST_MAX_TASKS,
+  CHECKLIST_TASK_NOTES_MAX_LENGTH,
+  CHECKLIST_TASK_TITLE_MAX_LENGTH,
+  CHECKLIST_TITLE_MAX_LENGTH,
+} from '@/services/checklists/logic';
 import { HANDOVER_AREAS, HANDOVER_MAX_LENGTH, HANDOVER_STATUSES } from '@/services/handovers/logic';
 import { RECOVERY_CATEGORIES } from '@/services/service-recovery/logic';
 import { validateAvailabilitySchedule, type Weekday } from '@/services/menu/availability';
@@ -708,4 +717,40 @@ export const cancelServiceRecoverySchema = z.strictObject({
 export const serviceRecoveryQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+export const checklistTaskInputSchema = z.strictObject({
+  title: z.string().trim().min(1, 'Task title is required').max(CHECKLIST_TASK_TITLE_MAX_LENGTH),
+  notes: z.string().trim().max(CHECKLIST_TASK_NOTES_MAX_LENGTH).default(''),
+});
+
+export const createChecklistTemplateSchema = z.strictObject({
+  title: z.string().trim().min(1, 'Checklist title is required').max(CHECKLIST_TITLE_MAX_LENGTH),
+  description: z.string().trim().max(CHECKLIST_DESCRIPTION_MAX_LENGTH).default(''),
+  category: z.enum(CHECKLIST_CATEGORIES).default('GENERAL'),
+  tasks: z.array(checklistTaskInputSchema).min(1, 'Add at least one task').max(CHECKLIST_MAX_TASKS),
+});
+
+export const updateChecklistTemplateSchema = z.strictObject({
+  title: z.string().trim().min(1, 'Checklist title is required').max(CHECKLIST_TITLE_MAX_LENGTH).optional(),
+  description: z.string().trim().max(CHECKLIST_DESCRIPTION_MAX_LENGTH).optional(),
+  category: z.enum(CHECKLIST_CATEGORIES).optional(),
+  isActive: z.boolean().optional(),
+  tasks: z.array(checklistTaskInputSchema).min(1, 'Add at least one task').max(CHECKLIST_MAX_TASKS).optional(),
+}).refine((val) => Object.keys(val).length > 0, 'Provide at least one field to update.');
+
+export const assignChecklistSchema = z.strictObject({
+  templateId: z.string().uuid('Select a valid checklist template'),
+  assignedTo: z.string().uuid('Select a valid staff member'),
+  dueDate: handoverDate.optional(),
+});
+
+export const checklistAssignmentQuerySchema = z.strictObject({
+  scope: z.enum(['MINE', 'ALL']).default('MINE'),
+  status: z.enum(CHECKLIST_ASSIGNMENT_STATUSES).optional(),
+  assignedTo: z.string().uuid().optional(),
+});
+
+export const toggleChecklistTaskSchema = z.strictObject({
+  completed: z.boolean().default(true),
 });
