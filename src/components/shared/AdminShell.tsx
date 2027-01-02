@@ -117,6 +117,10 @@ export function AdminShell({
 
   useEffect(() => {
     if (!notifOpen) return;
+    notifTriggerRef.current
+      ?.closest('[data-notif-scope]')
+      ?.querySelector<HTMLElement>('[data-notif-panel]')
+      ?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setNotifOpen(false);
@@ -156,7 +160,7 @@ export function AdminShell({
   };
 
   const SidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-white px-4 py-5">
+    <div data-notif-scope className="flex h-full flex-col justify-between bg-white px-4 py-5">
       <div>
         <div className="flex items-center justify-between px-2 pb-4 border-b border-[#171717]/8">
           <div className="min-w-0">
@@ -193,7 +197,8 @@ export function AdminShell({
             data-notif-panel
             role="region"
             aria-label="Notifications"
-            className="mt-2 rounded-xl border border-[#171717]/12 bg-[#fafafa] p-3 space-y-2 text-xs"
+            tabIndex={-1}
+            className="mt-2 rounded-xl border border-[#171717]/12 bg-[#fafafa] p-3 space-y-2 text-xs focus:outline-none"
           >
             <div className="flex items-center justify-between">
               <span className="font-semibold text-[#171717]">Notifications</span>

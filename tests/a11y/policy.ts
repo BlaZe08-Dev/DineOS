@@ -9,6 +9,8 @@ export const SCREENS = [
   'staff-table-details', 'staff-support', 'staff-support-resolved', 'admin-tables', 'admin-new-table', 'admin-menu', 'admin-stocktake',
   'admin-stocktake-post', 'login', 'staff-handover', 'admin-handover', 'handover-confirmation',
   'admin-notifications', 'admin-mobile-nav', 'admin-orders', 'admin-payments', 'admin-alerts', 'admin-staff',
+  'admin-payment-reconciliation', 'admin-inventory', 'admin-wastage', 'admin-analytics', 'admin-preparation-stations',
+  'admin-promo-codes', 'admin-analytics-reports', 'admin-replenishment', 'admin-audit-logs',
 ] as const;
 
 export interface A11yException {
